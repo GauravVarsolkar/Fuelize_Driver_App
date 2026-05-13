@@ -1,0 +1,57 @@
+// android/build.gradle (root)
+
+// Plugin versions are defined in android/settings.gradle via pluginManagement/plugins.
+// This file intentionally omits the old buildscript{} block used by AGP <7.x.
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.buildDir = '../build'
+
+subprojects {
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+    project.evaluationDependsOn(':app')
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}
+
+// Namespace and Kotlin stdlib alignment helpers
+subprojects { proj ->
+    // Align Kotlin stdlib with the Kotlin Gradle plugin to avoid 2.2.0 jars leaking in
+    configurations.configureEach { cfg ->
+        resolutionStrategy.force(
+                'org.jetbrains.kotlin:kotlin-stdlib:2.0.21',
+                'org.jetbrains.kotlin:kotlin-stdlib-jdk7:2.0.21',
+                'org.jetbrains.kotlin:kotlin-stdlib-jdk8:2.0.21',
+                'org.jetbrains.kotlin:kotlin-stdlib-common:2.0.21'
+        )
+    }
+    // (flutter_barcode_scanner removed from dependencies)
+
+    // flutter_plugin_android_lifecycle
+    if (proj.name == "flutter_plugin_android_lifecycle") {
+        proj.plugins.withId("com.android.library") {
+            def androidExt = proj.extensions.findByName("android")
+            if (androidExt != null && androidExt.hasProperty("namespace") && (androidExt.namespace == null || androidExt.namespace.toString().trim().isEmpty())) {
+                androidExt.namespace = "io.flutter.plugins.flutter_plugin_android_lifecycle"
+                println("Applied namespace for plugin '${proj.name}': ${androidExt.namespace}")
+            }
+        }
+    }
+
+    // Generic fallback: if any Android library subproject still lacks a namespace, assign a safe default
+    proj.plugins.withId("com.android.library") {
+        def androidExt = proj.extensions.findByName("android")
+        if (androidExt != null && androidExt.hasProperty("namespace") && (androidExt.namespace == null || androidExt.namespace.toString().trim().isEmpty())) {
+            def safeName = proj.name.replaceAll(/[^A-Za-z0-9_]/, "_")
+            androidExt.namespace = "com.autogen.${safeName}"
+            println("Applied fallback namespace for '${proj.name}': ${androidExt.namespace}")
+        }
+    }
+}

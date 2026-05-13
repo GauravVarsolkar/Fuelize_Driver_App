@@ -1,0 +1,69 @@
+import 'dart:io';
+
+import 'package:atd/features/dispenser_checks_feature/data/models/dispenser_check.dart';
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import '../../../../core/errors/exceptions.dart';
+import '../../../../utils/constants.dart';
+
+abstract class DispenserCheckRemoteDataSource {
+  Future<List<DispenserCheck>>? getDispenserChecks({required String apiToken});
+
+  Future<String>? setDispenserChecks({
+    required List<DispenserCheck> dispenserChecks,
+    required String apiToken,
+  });
+}
+
+class DispenserCheckRemoteDataSourceImpl
+    implements DispenserCheckRemoteDataSource {
+  final Dio dio;
+
+  DispenserCheckRemoteDataSourceImpl({required this.dio});
+
+  @override
+  Future<List<DispenserCheck>>? getDispenserChecks(
+      {required String apiToken}) async {
+    final Dio dio = Dio();
+    dio.options.headers[HttpHeaders.contentTypeHeader] = 'application/json';
+    dio.options.headers[HttpHeaders.authorizationHeader] = 'Bearer $apiToken';
+    dio.options.headers['Accept'] = 'application/json';
+
+    var response = await dio.get(
+      getDispenserChecksUrl,
+      options: Options(validateStatus: (status) => true),
+    );
+
+    if (response.statusCode == 200) {
+      return response.data.map((e) => DispenserCheck.fromMap(e)).fromList();
+    } else {
+      throw ServerException();
+    }
+  }
+
+  @override
+  Future<String>? setDispenserChecks({
+    required List<DispenserCheck> dispenserChecks,
+    required String apiToken,
+  }) async {
+    dio.options.headers[HttpHeaders.contentTypeHeader] = 'application/json';
+    dio.options.headers[HttpHeaders.authorizationHeader] = 'Bearer $apiToken';
+    dio.options.headers['Accept'] = 'application/json';
+    dispenserChecks.map((e) => debugPrint(e.toMap().toString())).toList();
+    final response = await dio.post(
+      postDispenserChecksUrl,
+      data: {
+        "list": dispenserChecks.map((e) => e.toMap()).toList(),
+      },
+      options: Options(validateStatus: (status) => true),
+    );
+    // final responseMap = Map<String, dynamic>.from(response.data);
+    final responseMap = response.data;
+    debugPrint(responseMap.toString());
+    if (response.statusCode! >= 200 && response.statusCode! < 300) {
+      return responseMap['message'];
+    } else {
+      throw ServerException();
+    }
+  }
+}

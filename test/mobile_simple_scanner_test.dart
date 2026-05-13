@@ -1,0 +1,1 @@
+// Removed scanner widget tests.

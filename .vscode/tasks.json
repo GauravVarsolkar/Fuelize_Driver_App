@@ -1,0 +1,15 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Flutter build debug APK",
+			"type": "shell",
+			"command": "flutter build apk --debug",
+			"isBackground": false,
+			"problemMatcher": [
+				"$dart-pub-flutter"
+			],
+			"group": "build"
+		}
+	]
+}

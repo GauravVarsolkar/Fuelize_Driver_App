@@ -1,0 +1,78 @@
+name: atd
+description: Fuelize Driver App (refactored scanner & updated plugins). Minimal logical changes; build fixes only.
+publish_to: 'none'
+version: 1.0.0+1
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  animated_splash_screen: 1.3.0
+  google_fonts: ^6.1.0
+  provider: ^6.1.5
+  image_picker: ^1.2.0
+  # Adjusted to latest available stable (solver rejected 6.3.22)
+  url_launcher: ^6.3.2
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  intl: ^0.17.0
+  geolocator: ^10.1.0
+  flutter_background_service: ^5.1.0
+  flutter_local_notifications: ^19.4.2
+  device_info_plus: ^12.1.0
+  flutter_signature_pad: ^3.0.1
+
+  slidable_button: ^2.0.0+1
+  flutter_swipe_button: ^2.1.1+1
+
+  data_connection_checker_tv: ^0.3.5-nullsafety
+  equatable: ^2.0.5
+  dio: ^4.0.6
+  dartz: ^0.10.1
+  rename_app: ^1.3.1
+  fbroadcast: ^2.0.0
+  app_links: ^3.4.5
+  flutter_svg: ^2.0.9
+  get: ^4.7.2
+
+  # ⬇️ moved analyzer out of runtime deps (kept in dev below)
+  change_app_package_name: ^1.1.0
+  flutter_map_math: ^0.1.7
+  fluttertoast: ^8.2.12
+  path_provider: ^2.1.2
+  flutter_plugin_android_lifecycle: ^2.0.30
+
+  # Scanner
+  mobile_scanner: ^5.2.3
+  permission_handler: ^12.0.1
+  shared_preferences: ^2.2.2
+  html_unescape: ^2.0.0
+
+dependency_overrides:
+  # Force the v2-embedding Android subpackage for permission_handler
+  permission_handler_android: ^13.0.1
+  permission_handler_platform_interface: ^4.3.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^2.0.0
+  hive_generator: ^2.0.0
+  build_runner: ^2.4.7
+  # If you really need analyzer, keep it here (not in runtime deps).
+  # Otherwise you can remove this line entirely.
+  analyzer: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - lib/utils/images/fulize_mm_logo.png
+    - lib/utils/images/atd_logo_dark.png
+    - lib/utils/images/atd_logo_white.png
+    - lib/utils/images/logo.png
+    - lib/utils/images/barcode_scanner.svg
+    - lib/utils/images/icons/
+
